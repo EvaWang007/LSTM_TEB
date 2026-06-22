@@ -360,7 +360,12 @@ def run_simulation(model_path: Optional[str] = DEFAULT_MODEL_PATH,
     ox, oy, obstacle_points = create_static_obstacles()
     global_path = plan_global_path(start_xy, goal_xy, ox, oy)
 
-    predictor = LSTMOffsetPredictor(model_path if use_lstm and Path(model_path).exists() else None)
+    checkpoint_path = (
+        model_path
+        if use_lstm and model_path is not None and Path(model_path).exists()
+        else None
+    )
+    predictor = LSTMOffsetPredictor(checkpoint_path)
     current_field = HiddenCurrentField(scale=current_scale, kind=current_kind)
     state = pp.State(x=float(start_xy[0]), y=float(start_xy[1]), yaw=0.0, v=0.0)
 
